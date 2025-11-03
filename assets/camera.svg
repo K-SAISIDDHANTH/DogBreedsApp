@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="18" cy="18" r="18" fill="url(#paint0_linear_14531_15310)"/>
+<path d="M27 23.8333C27 24.2754 26.8276 24.6993 26.5207 25.0118C26.2138 25.3244 25.7976 25.5 25.3636 25.5H10.6364C10.2024 25.5 9.78616 25.3244 9.47928 25.0118C9.1724 24.6993 9 24.2754 9 23.8333V14.6667C9 14.2246 9.1724 13.8007 9.47928 13.4882C9.78616 13.1756 10.2024 13 10.6364 13H13.9091L15.5455 10.5H20.4545L22.0909 13H25.3636C25.7976 13 26.2138 13.1756 26.5207 13.4882C26.8276 13.8007 27 14.2246 27 14.6667V23.8333Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 22.1667C19.8075 22.1667 21.2727 20.6743 21.2727 18.8333C21.2727 16.9924 19.8075 15.5 18 15.5C16.1925 15.5 14.7273 16.9924 14.7273 18.8333C14.7273 20.6743 16.1925 22.1667 18 22.1667Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="paint0_linear_14531_15310" x1="18" y1="0" x2="18" y2="36" gradientUnits="userSpaceOnUse">
+<stop stop-color="#154FBB"/>
+<stop offset="1" stop-color="#1C4996"/>
+</linearGradient>
+</defs>
+</svg>
