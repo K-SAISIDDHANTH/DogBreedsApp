@@ -1,4 +1,4 @@
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Text, View, Platform } from "react-native";
 
 import { useEffect, useState } from "react";
 
@@ -7,12 +7,47 @@ import { useNavigation } from "@react-navigation/native";
 import { useContext } from "react";
 import axios from "axios";
 import { S } from "../App";
+import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import Constants from "expo-constants";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
 const HomeScreen = () => {
   const navigation = useNavigation();
 
   const { breeds, setBreeds } = useContext(S);
   const [data, setData] = useState([]);
 
+  useEffect(() => {
+    registerForPushNotificationsAsync().then((token) => console.log(token));
+
+    if (Platform.OS === "android") {
+      Notifications.getNotificationChannelsAsync().then((value) => value);
+    }
+    const notificationListener = Notifications.addNotificationReceivedListener(
+      (notification) => {
+        notification;
+      }
+    );
+
+    const responseListener =
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        response;
+      });
+
+    return () => {
+      notificationListener.remove();
+      responseListener.remove();
+    };
+  }, []);
   async function dogBreeds() {
     const response = await axios.get("https://dogapi.dog/api/v2/breeds");
 
@@ -22,6 +57,19 @@ const HomeScreen = () => {
   useEffect(() => {
     dogBreeds();
   }, []);
+
+  async function schedulePushNotification({ name, description }) {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: name + " " + "'s card is clicked",
+        body: description.slice(0, 40),
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: null,
+      },
+    });
+  }
 
   return (
     <>
@@ -94,11 +142,12 @@ const HomeScreen = () => {
                   />
                 );
               }
-
+              console.log(name);
               return (
                 <TouchableOpacity
                   onPress={() => {
                     setBreeds((prev) => [...prev, item]);
+                    schedulePushNotification({ name, description });
                   }}
                   onLongPress={({ item }) => {
                     navigation.navigate("Breedcard", {
@@ -122,7 +171,17 @@ const HomeScreen = () => {
                       boxShadow: "0px 4px 10px rgba(0,0,0,0.5)",
                     }}
                   >
-                    <ImgComp url={url} />
+                    <Image
+                      source={{
+                        uri: "https://images.dog.ceo/breeds/shihtzu/n02086240_1779.jpg",
+                      }}
+                      style={{
+                        height: 200,
+                        width: "100%",
+                        borderTopLeftRadius: 10,
+                        borderTopRightRadius: 10,
+                      }}
+                    />
                     <View style={{ marginHorizontal: 5 }}>
                       <View style={{ flexDirection: "row" }}>
                         <Text style={{ fontWeight: 700 }}>Name:</Text>
@@ -149,5 +208,53 @@ const HomeScreen = () => {
     </>
   );
 };
+
+async function registerForPushNotificationsAsync() {
+  let token;
+
+  if (Platform.OS === "android") {
+    await Notifications.setNotificationChannelAsync("myNotificationChannel", {
+      name: "A channel is needed for the permissions prompt to appear",
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: "#FF231F7C",
+    });
+  }
+
+  if (Device.isDevice) {
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+    if (finalStatus !== "granted") {
+      alert("Failed to get push token for push notification!");
+      return;
+    }
+
+    try {
+      const projectId =
+        Constants?.expoConfig?.extra?.eas?.projectId ??
+        Constants?.easConfig?.projectId;
+      if (!projectId) {
+        throw new Error("Project ID not found");
+      }
+      token = (
+        await Notifications.getExpoPushTokenAsync({
+          projectId,
+        })
+      ).data;
+      // console.log(token);
+    } catch (e) {
+      token = `${e}`;
+    }
+  } else {
+    alert("Must use physical device for Push Notifications");
+  }
+
+  return token;
+}
 
 export default HomeScreen;

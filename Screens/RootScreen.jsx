@@ -1,6 +1,6 @@
 import LoginPage from "../Components/Login";
 import SignUp from "../Components/SignUp";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Tabs from "../Components/Tabs";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -10,6 +10,10 @@ import { useContext } from "react";
 import { S } from "../App";
 import BreedCard from "../Components/BreedCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import HomeScreen from "../Components/HomeScreen";
+
+import { Platform } from "react-native";
+import * as Notifications from "expo-notifications";
 const stack = createNativeStackNavigator();
 const RootScreen = () => {
   const { forms } = useContext(S);
@@ -20,6 +24,26 @@ const RootScreen = () => {
     setToken(token);
   }
   abc();
+
+  useEffect(() => {
+    async function setupNotifications() {
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync("default", {
+          name: "default",
+          importance: Notifications.AndroidImportance.MAX,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: "#FF231F7C",
+        });
+      }
+
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status !== "granted") {
+        alert("Notification permissions not granted!");
+      }
+    }
+
+    setupNotifications();
+  }, []);
 
   return (
     <NavigationContainer>
@@ -39,6 +63,7 @@ const RootScreen = () => {
         <stack.Screen name="Profile" component={Profile} />
         <stack.Screen name="BreedType" component={BreedType} />
         <stack.Screen name="Breedcard" component={BreedCard} />
+        {/* <stack.Screen name="extra" component={Extra} /> */}
       </stack.Navigator>
     </NavigationContainer>
   );
